@@ -1,0 +1,21 @@
+services:
+  todo-app:
+    build: .
+    container_name: todo-fallback-app
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      REQUEST_TIMEOUT_SECONDS: "3"
+      PRIMARY_BACKEND: "${PRIMARY_BACKEND:-https://jsonplaceholder.typicode.com/todos}"
+      SECONDARY_BACKEND: "${SECONDARY_BACKEND:-https://dummyjson.com/todos}"
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    container_name: todo-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - todo-app
